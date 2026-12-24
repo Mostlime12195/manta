@@ -18,7 +18,7 @@ export async function serve(folders, extra = {}) {
       for (const folder of folders) {
         const file = join(folder, path.endsWith('/') ? `${path}index.html` : path);
         if (existsSync(file) && extname(file)) {
-          res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+          res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'Access-Control-Allow-Origin': '*' });
           res.end(readFileSync(file));
           return;
         }
@@ -57,21 +57,23 @@ window.events = [];
 window.start = async ({ wasm, files, options = {} }) => {
   frame?.remove();
   window.events = [];
-  const module = await WebAssembly.compile(Uint8Array.fromBase64(wasm));
   frame = document.createElement('iframe');
   frame.style = 'border:0;width:100vw;height:100vh;display:block';
   frame.src = '/player.html';
-  frame.allow = 'fullscreen; gamepad; autoplay; clipboard-read; clipboard-write';
+  frame.allow = 'fullscreen *; gamepad *; autoplay *; clipboard-read *; clipboard-write *';
+  frame.sandbox = 'allow-scripts allow-pointer-lock allow-popups allow-downloads allow-modals';
   document.body.append(frame);
   await new Promise((done) => { window.ready = done; });
   const map = new Map(Object.entries(files).map(([p, d]) => [p, Uint8Array.fromBase64(d)]));
   window.t0 = performance.now();
-  frame.contentWindow.postMessage({ type: 'run', game: { module, files: map, saveKey: options.saveKey || '', args: options.args }, ...options }, location.origin);
+  frame.contentWindow.postMessage({ type: 'run', game: { wasm: Uint8Array.fromBase64(wasm), files: map, saves: window.saves, args: options.args }, ...options }, '*');
 };
-window.post = (m) => frame.contentWindow.postMessage(m, location.origin);
+window.post = (m) => frame.contentWindow.postMessage(m, '*');
+window.saves = new Map();
 addEventListener('message', (e) => {
   if (!e.data?.manta) return;
   if (e.data.type === 'ready') window.ready();
+  if (e.data.type === 'save') window.saves.set(e.data.path, e.data.data);
   window.events.push({ ...e.data, at: performance.now() - (window.t0 || 0) });
 });
 </script>`;

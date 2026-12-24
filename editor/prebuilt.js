@@ -9,7 +9,7 @@ export async function prebuilt(files, options) {
     index ??= fetch('prebuilt/index.json').then((r) => r.json()).then((list) => new Set(list));
     const key = await prebuiltKey(files, options);
     if (!(await index).has(key)) return null;
-    return await WebAssembly.compile(await (await fetch(`prebuilt/${key}.wasm`)).arrayBuffer());
+    return new Uint8Array(await (await fetch(`prebuilt/${key}.wasm`)).arrayBuffer());
   } catch {
     return null;
   }

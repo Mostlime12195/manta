@@ -7,6 +7,7 @@
     python3 build.py player       the page that runs games
     python3 build.py examples     raylib's own examples
     python3 build.py docs         the documentation in raylib's headers
+    python3 build.py prebuilt     the starters and examples, compiled
     python3 build.py site         the editor, with all of that, in dist/
 
     python3 build.py public       all but the editor, for `npm run dev`
@@ -410,6 +411,10 @@ def build_public():
     (SITE / 'toolchain' / 'manifest.json').write_text(json.dumps(manifest))
 
 
+def build_prebuilt():
+    run(['node', 'tests/prebuild.mjs'], cwd=ROOT)
+
+
 def build_site():
     build_public()
     run(['npm', 'run', 'build'], cwd=ROOT)
@@ -417,7 +422,7 @@ def build_site():
     print(f'dist: {total/1e6:.0f} MB')
 
 
-STEPS = {'engine': build_engine, 'toolchain': build_toolchain, 'player': build_player, 'examples': build_examples, 'docs': build_docs, 'site': build_site}
+STEPS = {'engine': build_engine, 'toolchain': build_toolchain, 'player': build_player, 'examples': build_examples, 'docs': build_docs, 'prebuilt': build_prebuilt, 'site': build_site}
 OTHER = {'public': build_public}  # for the development server
 
 if __name__ == '__main__':

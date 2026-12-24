@@ -5,7 +5,7 @@
 //
 //   load                                  {base}
 //   sync     {reset, changed, removed}    the project's files, as text
-//   build    {options}                    {ok, module, diagnostics, ms, compiled}
+//   build    {options}                    {ok, wasm, diagnostics, ms, compiled}
 //   export   {options}                    {ok, wasm, diagnostics}
 //   check    {path, options}              [diagnostic]
 //   complete {path, line, column, options}
@@ -101,9 +101,7 @@ const handlers = {
   async build({ options }) {
     await ready();
     const { wasm, ...result } = compiler.build(files, options);
-    if (result.ok) result.module = await WebAssembly.compile(wasm);
-    result.size = wasm?.length || 0;
-    return result;
+    return { ...result, wasm };
   },
   async export({ options }) {
     await ready();

@@ -1,6 +1,7 @@
 // What a new project can start from: the starters in templates/, and
 // raylib's examples.
 
+const pictures = import.meta.glob('./pictures/*.jpg', { query: '?url', import: 'default', eager: true });
 const raw = import.meta.glob('./templates/**/*', { query: '?raw', import: 'default' });
 
 export const STARTERS = [
@@ -12,6 +13,8 @@ export const STARTERS = [
   { id: 'shader', name: 'Shader', text: 'A fragment shader that fills the window.' },
   { id: 'gui', name: 'Buttons and sliders', text: 'A small tool with raygui.' },
 ];
+
+for (const s of STARTERS) s.picture = pictures[`./pictures/${s.id}.jpg`];
 
 export async function starterFiles(id) {
   const start = `./templates/${id}/`;

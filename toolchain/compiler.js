@@ -255,22 +255,20 @@ export class Compiler {
 
   /**
    * Where offsets in the last build's module are in its source:
-   * [{function, path, line, column} | null].
+   * for each, [{function, path, line, column}], the innermost function first.
    */
   symbolize(offsets) {
-    if (!this.last || !offsets.length) return offsets.map(() => null);
+    if (!this.last || !offsets.length) return offsets.map(() => []);
     // The debug information counts from the start of the code.
     const code = codeStart(this.last.wasm);
     const r = this.run(['symbolizer', '--obj=game.wasm', '--output-style=JSON', '--functions=linkage', '--demangle', ...offsets.map((o) => `0x${Math.max(0, this.last.original(o) - code).toString(16)}`)],
       { 'game.wasm': new File(this.last.wasm) });
     try {
-      return JSON.parse(r.stdout).map((result) => {
-        const frame = result.Symbol?.[0];
-        if (!frame?.Line || /^\/?emsdk\//.test(frame.FileName)) return null; // the C++ library
-        return { function: frame.FunctionName, path: frame.FileName.replace(/^\/+(\.\/)?/, ''), line: frame.Line, column: frame.Column };
-      });
+      return JSON.parse(r.stdout).map((result) => (result.Symbol || [])
+        .filter((f) => f.Line && !/^\/?emsdk\//.test(f.FileName)) // not the C++ library
+        .map((f) => ({ function: f.FunctionName, path: f.FileName.replace(/^\/+(\.\/)?/, ''), line: f.Line, column: f.Column })));
     } catch {
-      return offsets.map(() => null);
+      return offsets.map(() => []);
     }
   }
 }

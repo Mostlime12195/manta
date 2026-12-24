@@ -1,0 +1,135 @@
+/* Colors, sizes and fonts. Grays, and one blue for the focus and for what is
+ * selected. The other colors are for code, problems and the asset tools. */
+
+:root {
+  --font-ui: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+  --editor-font-size: 14px;
+  --line: 1px;
+  --r-0: 4px;
+  --r-1: 6px;
+  --t-fast: 80ms;
+  --t-med: 120ms;
+  --t-slow: 160ms;
+  --ease-out: ease-out;
+  --ease-snap: ease-out;
+
+  /* The asset tools */
+  --ink: #17181a;
+  --pink: #f08cae;
+  --orange: #f0a35e;
+  --yellow: #e8c556;
+  --violet: #7b61d1;
+  --green: #7cc47f;
+  --blue: #3b7ddd;
+  --teal: #5bc0be;
+  --red: #ea7676;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151617;
+  --bg-2: #101112;
+  --surface: #1b1c1e;
+  --surface-2: #222426;
+  --surface-3: #2a2c2f;
+  --fg: #e4e5e7;
+  --fg-muted: #a5a8ad;
+  --fg-subtle: #85898f;
+  --border: #2b2d30;
+  --border-strong: #3d4044;
+  --hc-border: var(--border-strong);
+  --accent: #3578e5;
+  --accent-fg: #ffffff;
+  --accent-text: #7eb0ff;
+  --accent-soft: rgb(74 140 247 / 0.17);
+  --focus: #4a8cf7;
+  --error: #f47a75;
+  --error-soft: rgb(244 122 117 / 0.13);
+  --warning: #dcab4d;
+  --bad: #f47a75;
+  --bad-bg: #3a2223;
+  --ok: #78c480;
+  --ok-bg: #1f3324;
+  --shadow-color: rgb(0 0 0 / 0.35);
+  --shadow: 0 8px 28px rgb(0 0 0 / 0.45);
+  --tint-pink: #43262f; --tint-pink-fg: #f5b3c8;
+  --tint-orange: #41301f; --tint-orange-fg: #f3c08f;
+  --tint-yellow: #3b341d; --tint-yellow-fg: #ecd27d;
+  --tint-violet: #2f2a45; --tint-violet-fg: #bcadf0;
+  --tint-green: #223626; --tint-green-fg: #a0d6a3;
+  --tint-blue: #1f3049; --tint-blue-fg: #9cc3ff;
+
+  --editor-bg: #151617;
+  --selection: rgb(74 140 247 / 0.30);
+  --active-line: rgb(255 255 255 / 0.035);
+  --bracket: rgb(255 255 255 / 0.14);
+  --search-match: rgb(220 171 77 / 0.28);
+  --search-current: rgb(220 171 77 / 0.55);
+  --same-word: rgb(255 255 255 / 0.08);
+  --syn-text: #d9dbde;
+  --syn-keyword: #c49bea;
+  --syn-string: #a3c985;
+  --syn-number: #e0a56c;
+  --syn-comment: #7f858c;
+  --syn-macro: #d58fb4;
+  --syn-type: #78c0cc;
+  --syn-function: #d8c37d;
+  --syn-property: #b5c3d6;
+  --syn-operator: #a5a8ad;
+  --syn-raylib: #7eb0ff;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-2: #f0f1f2;
+  --surface: #f7f7f8;
+  --surface-2: #eeeff0;
+  --surface-3: #e4e5e7;
+  --fg: #1c1d1f;
+  --fg-muted: #565a60;
+  --fg-subtle: #6b6f76;
+  --border: #dfe0e3;
+  --border-strong: #c3c5ca;
+  --hc-border: var(--border-strong);
+  --accent: #2467d6;
+  --accent-fg: #ffffff;
+  --accent-text: #1d5bc2;
+  --accent-soft: rgb(36 103 214 / 0.12);
+  --focus: #2f74e6;
+  --error: #c0322d;
+  --error-soft: rgb(192 50 45 / 0.09);
+  --warning: #8f6100;
+  --bad: #c0322d;
+  --bad-bg: #fbe4e3;
+  --ok: #23743a;
+  --ok-bg: #dff2e3;
+  --shadow-color: rgb(0 0 0 / 0.14);
+  --shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+  --tint-pink: #fbe3eb; --tint-pink-fg: #8d2f50;
+  --tint-orange: #fcead8; --tint-orange-fg: #84480f;
+  --tint-yellow: #f8efcf; --tint-yellow-fg: #6b5200;
+  --tint-violet: #e9e4fa; --tint-violet-fg: #4d3798;
+  --tint-green: #e0f2e1; --tint-green-fg: #24622a;
+  --tint-blue: #e0ecfd; --tint-blue-fg: #1d5bc2;
+
+  --editor-bg: #ffffff;
+  --selection: rgb(36 103 214 / 0.20);
+  --active-line: rgb(0 0 0 / 0.03);
+  --bracket: rgb(0 0 0 / 0.12);
+  --search-match: rgb(214 160 20 / 0.28);
+  --search-current: rgb(214 160 20 / 0.6);
+  --same-word: rgb(0 0 0 / 0.07);
+  --syn-text: #24262a;
+  --syn-keyword: #7b3bb8;
+  --syn-string: #39701f;
+  --syn-number: #a04c00;
+  --syn-comment: #6b6f76;
+  --syn-macro: #a02c68;
+  --syn-type: #0d6b7a;
+  --syn-function: #7a5a00;
+  --syn-property: #37506f;
+  --syn-operator: #565a60;
+  --syn-raylib: #1d5bc2;
+}

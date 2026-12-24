@@ -24,5 +24,6 @@ export default defineConfig({
   },
   optimizeDeps: { exclude: ['@wasm-fmt/clang-format'] },
   build: { outDir: path('dist'), emptyOutDir: true, target: 'esnext', chunkSizeWarningLimit: 1500 },
-  server: { fs: { allow: [path('.')] } },
+  // The player runs in a frame with an origin of its own.
+  server: { cors: true, fs: { allow: [path('.')] } },
 });

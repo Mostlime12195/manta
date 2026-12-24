@@ -1,8 +1,9 @@
 // Runs a game: a WebAssembly module made by the compiler, with the engine
 // (engine.mjs) and the project's files.
 //
-// In the editor, this page is in a frame, and the editor sends the game
-// ("run") and gets messages back: log, state, stats, crash, exit, file.
+// In the editor, this page is in a sandboxed frame: a game that someone shared
+// can't get at the editor's projects. The editor sends the game ("run") and
+// gets messages back: log, state, stats, crash, exit, save.
 // By itself (an exported game), it loads the pack named in
 // <meta name="manta-game">.
 
@@ -15,7 +16,7 @@ const stage = $('stage');
 const GAME_DIR = '/game';
 
 const embedded = parent !== window && !document.querySelector('meta[name="manta-game"]');
-const send = (type, data = {}) => { if (embedded) parent.postMessage({ manta: true, type, ...data }, location.origin); };
+const send = (type, data = {}) => { if (embedded) parent.postMessage({ manta: true, type, ...data }, '*'); };
 
 let engine = null; // the engine's Module
 let scaling = 'fit'; // fit | pixel | actual
@@ -93,7 +94,9 @@ addEventListener('keydown', (e) => {
   }
   if (GAME_KEYS.has(e.code) && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'BUTTON') e.preventDefault();
 }, true);
-const isEditorKey = (e) => e.code === 'F5' || ((e.ctrlKey || e.metaKey) && (e.code === 'Enter' || e.code === 'KeyS'));
+let paused = false;
+// Run and stop, pause, next frame, and a few with Ctrl or Cmd. The game gets all others.
+const isEditorKey = (e) => e.code === 'F5' || e.code === 'F6' || (e.code === 'F10' && paused) || ((e.ctrlKey || e.metaKey) && /^(Enter|KeyS|KeyP|KeyK)$/.test(e.code));
 
 // ---------------------------------------------------------------------------
 // Output
@@ -127,8 +130,8 @@ function flushLog() {
 // Starting
 
 /**
- * game: {module: WebAssembly.Module, files: Map of path to bytes, title,
- * saveKey, engine: WebAssembly.Module or undefined, args}
+ * game: {wasm: bytes, files: Map of path to bytes, title, args, and either
+ * saves: Map of path to bytes (or null), or saveKey, to keep them here}
  */
 async function run(game) {
   if (!('Suspending' in WebAssembly)) {
@@ -136,8 +139,12 @@ async function run(game) {
     send('state', { state: 'unsupported' });
     return;
   }
-  const [{ default: createEngine }, saves] = await Promise.all([import('./engine.mjs'), openSaves(game.saveKey)]);
-  const wasm = game.engine || (await compileEngine());
+  const [{ default: createEngine }, saves, wasm, gameModule] = await Promise.all([
+    import('./engine.mjs'),
+    embedded ? { all: async () => game.saves || new Map(), set: (path, data) => send('save', { path, data }) } : openSaves(game.saveKey),
+    compileEngine(),
+    WebAssembly.compile(game.wasm),
+  ]);
   engine = await createEngine({
     canvas,
     instantiateWasm(imports, done) {
@@ -175,7 +182,7 @@ async function run(game) {
     set: (title) => { if (title.trim()) { setTitle.set.call(document, title); send('title', { title }); } },
   });
 
-  const start = await manta.load(game.module);
+  const start = await manta.load(gameModule);
   let seen = 0;
   manta.onframe = (time) => {
     if (!seen++) {
@@ -197,7 +204,7 @@ async function run(game) {
 
 let engineModule = null;
 function compileEngine(onProgress) {
-  engineModule ||= fetchGzip('engine.wasm.gz', { onProgress, headers: { 'Content-Type': 'application/wasm' } }).then((r) => WebAssembly.compileStreaming(r));
+  engineModule ||= fetchGzip(document.querySelector('meta[name="manta-engine"]')?.content || 'engine.wasm.gz', { onProgress, headers: { 'Content-Type': 'application/wasm' } }).then((r) => WebAssembly.compileStreaming(r));
   return engineModule;
 }
 
@@ -290,7 +297,6 @@ function watchFiles(FS, saves) {
       let data = null;
       try { data = FS.readFile(full).slice(); } catch { /* deleted */ }
       saves.set(path, data);
-      send('file', { path, size: data?.length ?? -1 });
       if (!embedded && data && /screenshot\d+\.png$/.test(path)) download(new Blob([data], { type: 'image/png' }), path);
     }
     changed.clear();
@@ -421,7 +427,7 @@ function record(on) {
 // ---------------------------------------------------------------------------
 
 addEventListener('message', (e) => {
-  if (!embedded || e.origin !== location.origin || e.source !== parent) return;
+  if (!embedded || e.source !== parent) return;
   const m = e.data;
   switch (m.type) {
     case 'run':
@@ -429,7 +435,7 @@ addEventListener('message', (e) => {
       muted = !!m.muted;
       run(m.game).catch(fail);
       break;
-    case 'pause': engine?.manta?.setPaused(m.on); for (const d of devices()) { if (m.on) d.webaudio.suspend(); else d.webaudio.resume(); } send('paused', { on: m.on }); break;
+    case 'pause': paused = m.on; engine?.manta?.setPaused(m.on); for (const d of devices()) { if (m.on) d.webaudio.suspend(); else d.webaudio.resume(); } send('paused', { on: m.on }); break;
     case 'step': engine?.manta?.step(); break;
     case 'scaling': scaling = m.scaling; fitCanvas(); break;
     case 'mute': setMuted(m.on); break;
@@ -457,10 +463,15 @@ async function runPack(url) {
   const files = new Map([...pack].filter(([p]) => p.startsWith('files/')).map(([p, d]) => [p.slice(6), d]));
   scaling = info.scaling || 'fit';
   document.title = info.title;
-  await run({ module: await WebAssembly.compile(wasm), files, title: info.title, saveKey: info.saveKey });
+  await run({ wasm, files, title: info.title, saveKey: info.saveKey });
 }
 
 const pack = document.querySelector('meta[name="manta-game"]')?.content;
 if (pack) runPack(pack).catch((e) => { console.error(e); showMessage("The game couldn't load.", { text: e.message, button: 'Try again', onClick: () => location.reload() }); });
-else if (embedded) send('ready');
+else if (embedded) {
+  // Get ahead: the engine is ready by the time the game arrives.
+  import('./engine.mjs');
+  compileEngine().catch(() => {});
+  send('ready');
+}
 else showMessage('There is no game here.', { text: 'This page runs games for the Manta editor.' });

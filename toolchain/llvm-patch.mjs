@@ -19,7 +19,10 @@ function between(start, end) {
 
 let runtime = between('// node_modules/@yowasp/runtime/lib/wasi-virt.js', 'function directoryFromTree(');
 const environment = between('var Environment = class {', 'function lineBuffered');
-const instantiate = between('function instantiate(getCoreModule', 'var llvm = new Application(');
+// It would fetch the modules from next to itself, and Vite would copy them there.
+const loads = 'getCoreModule = (name) => fetchCompile(new URL(`./${name}`, import.meta.url))';
+const instantiate = between('function instantiate(getCoreModule', 'var llvm = new Application(').replace(loads, "throw new Error('getCoreModule is missing')");
+if (instantiate.includes('import.meta.url')) throw new Error("@yowasp/clang's bundle changed: instantiate is different");
 
 // Writing a file in pieces copied the whole file for each piece. Grow the
 // buffer by doubling instead.

@@ -9,12 +9,6 @@ import {
 import { renderSfx, SFX_RATE } from './synth.js';
 import { encodeWav, formatSeconds, formatBytes } from './wav.js';
 
-const PRESET_COLORS = {
-  pickup: 'yellow', laser: 'pink', explosion: 'orange', powerup: 'green', hit: 'red', jump: 'blue', blip: 'violet', random: 'teal',
-};
-const GROUP_TINTS = {
-  oscillator: 'pink', envelope: 'yellow', pitch: 'blue', vibrato: 'violet', duty: 'orange', filters: 'green', effects: 'pink',
-};
 
 export const wavPathFor = (path) => path.replace(/\.sfx$/i, '.wav');
 
@@ -72,7 +66,7 @@ export class SfxEditor {
     const presets = h('aside', { class: 'sfx-presets' },
       h('div', { class: 'c-label' }, 'Generate'),
       ...PRESETS.map((p) => {
-        const b = h('button', { type: 'button', class: `sfx-preset tint-${PRESET_COLORS[p.id] || 'pink'}`, title: `Make a new ${p.label.toLowerCase()} sound` },
+        const b = h('button', { type: 'button', class: 'sfx-preset', title: `Make a new ${p.label.toLowerCase()} sound` },
           h('span', {}, p.label), icon('dice'));
         b.addEventListener('click', () => {
           this.set(p.make(Math.random), { play: true, commit: true });
@@ -82,12 +76,12 @@ export class SfxEditor {
       }),
       h('div', { class: 'c-label sfx-gap' }, 'Change'),
       (() => {
-        const b = h('button', { type: 'button', class: 'sfx-preset tint-ink', title: 'Move the sliders a little, at random' }, h('span', {}, 'Mutate'), icon('shuffle'));
+        const b = h('button', { type: 'button', class: 'sfx-preset', title: 'Move the sliders a little, at random' }, h('span', {}, 'Mutate'), icon('shuffle'));
         b.addEventListener('click', () => { this.set(mutate(this.params), { play: true, commit: true }); pulse(b); });
         return b;
       })(),
       (() => {
-        const b = h('button', { type: 'button', class: 'sfx-preset tint-plain', title: 'Go back to a plain tone' }, h('span', {}, 'Reset'), icon('undo'));
+        const b = h('button', { type: 'button', class: 'sfx-preset', title: 'Go back to a plain tone' }, h('span', {}, 'Reset'), icon('undo'));
         b.addEventListener('click', () => { this.set({ ...SFX_DEFAULTS, wave: this.params.wave }, { play: true, commit: true }); pulse(b); });
         return b;
       })());
@@ -114,7 +108,7 @@ export class SfxEditor {
     this.sliders = {};
     const groups = h('div', { class: 'sfx-groups' }, ...GROUPS.map((g) => {
       const params = PARAMS.filter((p) => p.group === g.id);
-      return h('section', { class: `sfx-group tint-${GROUP_TINTS[g.id]}` },
+      return h('section', { class: 'sfx-group' },
         h('h3', { class: 'sfx-group-title' }, g.label),
         ...params.map((p) => {
           const s = slider({

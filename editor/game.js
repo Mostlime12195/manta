@@ -3,6 +3,7 @@ import { reactive, watch } from 'vue';
 import { build, buildOptions, compiler, loadCompiler, problems, setProblems, symbolize } from './compiler.js';
 import { clearConsole, print } from './console.js';
 import { download, toBytes } from './dom.js';
+import { listSaves, putSave } from './db.js';
 import { config, files, flush, onFiles, project, writeFile, freeName } from './project.js';
 import { prebuilt } from './prebuilt.js';
 import { settings } from './settings.js';
@@ -15,23 +16,15 @@ export const supported = 'Suspending' in WebAssembly;
 let host = null; // the element that holds the frame
 let frame = null;
 let run = 0; // counts the runs: messages of an older one are ignored
+const written = new Set(); // files that this run saved
 let reveal = () => {}; // opens the file of a crash
 
 export function setHost(el) { host = el; }
 export function onReveal(fn) { reveal = fn; }
-const post = (message) => frame?.contentWindow?.postMessage(message, location.origin);
-
-let engine = null;
-function loadEngine() {
-  engine ??= import('../toolchain/pack.js').then(({ fetchGzip }) => fetchGzip('player/engine.wasm.gz', { headers: { 'Content-Type': 'application/wasm' } })).then((r) => WebAssembly.compileStreaming(r));
-  engine.catch(() => { engine = null; });
-  return engine;
-}
+const post = (message) => frame?.contentWindow?.postMessage(message, '*');
 
 export function preload() {
-  if (!supported) return;
-  loadEngine().catch(() => {});
-  loadCompiler();
+  if (supported) loadCompiler();
 }
 
 export const running = () => game.state === 'running' || game.state === 'paused';
@@ -39,6 +32,7 @@ export const running = () => game.state === 'running' || game.state === 'paused'
 export async function runGame() {
   if (!supported) { game.state = 'failed'; game.message = 'unsupported'; return; }
   const mine = ++run;
+  written.clear();
   removeFrame();
   Object.assign(game, { state: 'building', fps: 0, recording: false, title: '', message: '' });
   settings.gameOpen = true;
@@ -48,7 +42,7 @@ export async function runGame() {
   try {
     // The starters and examples come compiled: they run while the compiler is still on its way.
     const ready = compiler.state !== 'ready' && (await prebuilt(files, buildOptions()));
-    result = ready ? { ok: true, module: ready, diagnostics: [], ms: 0 } : await build();
+    result = ready ? { ok: true, wasm: ready, diagnostics: [], ms: 0 } : await build();
   } catch (e) {
     if (mine !== run) return;
     game.state = 'failed';
@@ -71,16 +65,14 @@ export async function runGame() {
     if (first) reveal(first.path, first.line, first.column);
     return;
   }
-  let engineModule;
-  try { engineModule = await loadEngine(); } catch (e) { game.state = 'failed'; game.message = e.message; return; }
+  const saves = await listSaves(project.id).catch(() => new Map());
   if (mine !== run) return;
   game.stale = false;
   startFrame({
-    module: result.module,
-    engine: engineModule,
+    wasm: result.wasm,
+    saves,
     files: new Map([...files].map(([p, d]) => [p, toBytes(d)])),
     title: config.value.title || project.name,
-    saveKey: project.id,
     args: config.value.args,
   });
 }
@@ -88,7 +80,9 @@ export async function runGame() {
 function startFrame(data) {
   frame = document.createElement('iframe');
   frame.title = 'The game';
-  frame.allow = 'fullscreen; gamepad; autoplay; clipboard-read; clipboard-write; microphone';
+  // Its own origin: a game that someone shared can't read the other projects.
+  frame.sandbox = 'allow-scripts allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals';
+  frame.allow = 'fullscreen *; gamepad *; autoplay *; clipboard-read *; clipboard-write *';
   frame.src = 'player/player.html';
   frame.start = data;
   host.append(frame);
@@ -155,7 +149,7 @@ addEventListener('message', async (e) => {
       let places = [];
       try { places = m.frames.length ? await symbolize(m.frames.map((f) => f.offset)) : []; } catch { /* not compiled here */ }
       if (mine !== run) return;
-      const frames = m.frames.map((f, i) => ({ ...(places[i] || {}), name: (places[i]?.function || f.name).replace(/^__original_main$/, 'main') })).filter((f) => f.path);
+      const frames = places.flat().map((f) => ({ ...f, name: f.function.replace(/^__original_main$/, 'main') }));
       // A recursion fills the trace with one function.
       const shown = frames.filter((f, i) => i < 3 || f.line !== frames[i - 1].line || f.name !== frames[i - 1].name).slice(0, 12);
       print('crash', m.message, { frames: shown });
@@ -168,7 +162,11 @@ addEventListener('message', async (e) => {
       }
       break;
     }
-    case 'file': if (m.size >= 0) print('note', `The game saved ${m.path}. It is kept for the next run.`); break;
+    case 'save':
+      putSave(project.id, m.path, m.data).catch(() => {});
+      if (m.data && !written.has(m.path)) print('note', `The game saved ${m.path}. It's kept for the next run.`);
+      written.add(m.path);
+      break;
     case 'picture': {
       const name = freeName(`${fileName()}.png`);
       download(m.blob, name.split('/').pop());

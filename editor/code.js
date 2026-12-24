@@ -37,7 +37,7 @@ const theme = EditorView.theme({
   '&': { height: '100%', backgroundColor: 'var(--editor-bg)', color: 'var(--syn-text)', fontSize: 'var(--editor-font-size)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.55' },
-  '.cm-content': { caretColor: 'var(--fg)', padding: '6px 0 40vh' },
+  '.cm-content': { fontVariantLigatures: 'none', caretColor: 'var(--fg)', padding: '6px 0 40vh' },
   '.cm-line': { padding: '0 12px 0 6px' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--fg)', borderLeftWidth: '2px' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'var(--selection)' },
@@ -91,12 +91,12 @@ const LITERAL = /(?:\(\s*Color\s*\)|\bCLITERAL\(\s*Color\s*\)|\bColor\s+\w+\s*=|
 const hex = (c) => `#${c.slice(0, 3).map((n) => Math.min(255, n).toString(16).padStart(2, '0')).join('')}`;
 
 class Swatch extends WidgetType {
-  constructor(rgba, editable) { super(); this.rgba = rgba; this.editable = editable; }
-  eq(other) { return other.editable === this.editable && other.rgba.join() === this.rgba.join(); }
+  constructor(rgba, canEdit) { super(); this.rgba = rgba; this.canEdit = canEdit; }
+  eq(other) { return other.canEdit === this.canEdit && other.rgba.join() === this.rgba.join(); }
   toDOM(view) {
     const [r, g, b, a = 255] = this.rgba;
     const color = `rgb(${r} ${g} ${b} / ${a / 255})`;
-    if (!this.editable) return h('span', { class: 'cm-swatch', style: { backgroundColor: color } });
+    if (!this.canEdit) return h('span', { class: 'cm-swatch', style: { backgroundColor: color } });
     const input = h('input', { type: 'color', value: hex(this.rgba), tabindex: '-1', 'aria-label': 'Change this color' });
     const el = h('label', { class: 'cm-swatch editable', title: 'Change this color', style: { backgroundColor: color } }, input);
     input.addEventListener('input', () => {
@@ -121,10 +121,10 @@ class Swatch extends WidgetType {
   }
   // The picker is open while the color changes: keep the element.
   updateDOM(el, view, from) {
-    if (!(from instanceof Swatch) || from.editable !== this.editable) return false;
+    if (!(from instanceof Swatch) || from.canEdit !== this.canEdit) return false;
     const [r, g, b, a = 255] = this.rgba;
     el.style.backgroundColor = `rgb(${r} ${g} ${b} / ${a / 255})`;
-    return !this.editable || document.activeElement === el.querySelector('input');
+    return !this.canEdit || document.activeElement === el.querySelector('input');
   }
   ignoreEvent() { return true; }
 }

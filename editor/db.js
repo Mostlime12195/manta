@@ -66,7 +66,7 @@ export async function deleteProject(id) {
   await clearSaves(id);
 }
 
-/** The files that a game wrote (player/saves.js). */
+/** The files that a game wrote, for its next run. null: it deleted a file that came with it. */
 function savesDb() {
   return new Promise((resolve, reject) => {
     const r = indexedDB.open('manta-saves', 1);
@@ -81,6 +81,11 @@ export async function listSaves(id) {
   const [keys, values] = await Promise.all([done(s.getAllKeys(range(id))), done(s.getAll(range(id)))]);
   db.close();
   return new Map(keys.map(([, path], i) => [path, values[i]]));
+}
+export async function putSave(id, path, data) {
+  const db = await savesDb();
+  await done(db.transaction('files', 'readwrite').objectStore('files').put(data, [id, path]));
+  db.close();
 }
 export async function clearSaves(id) {
   const db = await savesDb();

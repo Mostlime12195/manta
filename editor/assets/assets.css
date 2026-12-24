@@ -24,8 +24,9 @@
   -webkit-user-select: none;
   user-select: none;
 }
+.asset-tool [hidden], .asset-tool[hidden] { display: none !important; }
 .asset-tool *, .asset-tool *::before, .asset-tool *::after { box-sizing: border-box; }
-.asset-tool:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.asset-tool:focus-visible { outline: none; }
 .asset-tool.sfx-tool { --wave-color: var(--accent); }
 .asset-tool.music-tool { --ch: var(--pink); }
 
@@ -48,16 +49,11 @@
 }
 .asset-tool .at-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
 .asset-tool .at-tag {
-  padding: 5px 8px;
-  background: var(--tool-accent);
-  color: var(--tool-accent-fg);
-  font: 800 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 13px/1 var(--font-ui);
 }
 .asset-tool .at-meta { color: var(--fg-muted); font: 12px/1.2 var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .asset-tool .at-spacer { flex: 1; }
-.asset-tool .at-group, .asset-tool .at-seg { display: inline-flex; gap: 2px; }
+.asset-tool .at-group, .asset-tool .at-seg { display: inline-flex; align-items: center; gap: 2px; }
 .asset-tool .at-row { display: flex; align-items: center; gap: 8px; }
 
 .asset-tool .at-btn {
@@ -92,7 +88,7 @@
 .asset-tool .at-danger { background: var(--bad-bg); color: var(--bad); }
 .asset-tool .at-danger:hover { background: var(--bad); color: var(--surface); }
 .asset-tool .at-copy.copied { background: var(--ok-bg); color: var(--ok); }
-.asset-tool .at-saved { min-width: 0; color: var(--ok); font: 700 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.asset-tool .at-saved { min-width: 0; color: var(--ok); font: 700 11px/1 var(--font-mono); }
 
 .asset-tool .at-num, .asset-tool .at-text {
   height: 30px;
@@ -125,7 +121,8 @@
   padding: 14px;
   border: var(--line) solid var(--hc-border);
   background: var(--surface);
-  box-shadow: 6px 6px 0 var(--shadow-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
 }
 
 .asset-tool .at-empty, .asset-tool .at-loading {
@@ -337,7 +334,7 @@
   cursor: pointer;
   transition: box-shadow var(--t-fast);
 }
-.asset-tool .sp-big.primary { left: 0; top: 0; z-index: 1; box-shadow: 4px 4px 0 var(--shadow-color); }
+.asset-tool .sp-big.primary { left: 0; top: 0; z-index: 1; }
 .asset-tool .sp-big.secondary { left: 26px; top: 16px; }
 .asset-tool .sp-big:hover { filter: brightness(1.06); }
 .asset-tool .sp-big.is-clear, .asset-tool .sp-swatch.is-clear { background: var(--checker); background-size: 8px 8px; }
@@ -423,7 +420,7 @@
   padding: 2px 4px;
   background: var(--fg);
   color: var(--bg);
-  font: 700 10px/1 var(--font-mono);
+  font: 12px/1 var(--font-ui);
 }
 .asset-tool .sp-anim-box { display: flex; align-items: center; gap: 8px; flex: none; }
 .asset-tool .sp-anim { width: 72px; height: 72px; image-rendering: pixelated; background: var(--checker); background-size: 8px 8px; }
@@ -455,15 +452,15 @@
   min-height: 36px;
   padding: 0 10px;
   border: var(--line) solid var(--hc-border);
-  background: var(--blk);
-  color: var(--blk-fg);
-  font: 700 13px/1 var(--font-ui);
+  border-radius: var(--r-1);
+  background: var(--surface-2);
+  font: 500 13px/1 var(--font-ui);
   text-align: left;
   cursor: pointer;
   transition: filter var(--t-fast), box-shadow var(--t-fast);
 }
-.asset-tool .sfx-preset .at-icon { opacity: 0.7; }
-.asset-tool .sfx-preset:hover { filter: brightness(1.06); }
+.asset-tool .sfx-preset .at-icon { color: var(--fg-subtle); }
+.asset-tool .sfx-preset:hover { background: var(--surface-3); }
 .asset-tool .sfx-preset:active { filter: brightness(0.9); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25); transition-duration: 0ms; }
 .asset-tool .sfx-preset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
@@ -476,8 +473,9 @@
   min-height: 112px;
   flex: none;
   border: var(--line) solid var(--hc-border);
+  border-radius: var(--r-1);
   background: var(--tool-accent);
-  color: var(--ink);
+  color: var(--tool-accent-fg);
   cursor: pointer;
   transition: filter var(--t-fast), box-shadow var(--t-fast);
 }
@@ -495,26 +493,13 @@
 .asset-tool .sfx-wavebox { position: relative; flex: 1; min-height: 76px; background: var(--surface); cursor: pointer; }
 .asset-tool .sfx-wave-canvas { position: absolute; inset: 0; display: block; }
 .asset-tool .sfx-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; align-items: start; }
-.asset-tool .sfx-group { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 14px; background: var(--surface); border: var(--line) solid var(--hc-border); }
+.asset-tool .sfx-group { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 14px; background: var(--surface); border: var(--line) solid var(--border); border-radius: var(--r-1); }
 .asset-tool .sfx-group-title {
   margin: 0 -12px 2px;
   padding: 7px 12px;
-  font: 800 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 12px/1 var(--font-ui);
+  color: var(--fg-muted);
 }
-.asset-tool .sfx-group.tint-pink { --slider-accent: var(--pink); }
-.asset-tool .sfx-group.tint-yellow { --slider-accent: var(--yellow); }
-.asset-tool .sfx-group.tint-blue { --slider-accent: var(--blue); }
-.asset-tool .sfx-group.tint-violet { --slider-accent: var(--violet); }
-.asset-tool .sfx-group.tint-orange { --slider-accent: var(--orange); }
-.asset-tool .sfx-group.tint-green { --slider-accent: var(--green); }
-.asset-tool .sfx-group.tint-pink .sfx-group-title { background: var(--tint-pink); color: var(--tint-pink-fg); }
-.asset-tool .sfx-group.tint-yellow .sfx-group-title { background: var(--tint-yellow); color: var(--tint-yellow-fg); }
-.asset-tool .sfx-group.tint-blue .sfx-group-title { background: var(--tint-blue); color: var(--tint-blue-fg); }
-.asset-tool .sfx-group.tint-violet .sfx-group-title { background: var(--tint-violet); color: var(--tint-violet-fg); }
-.asset-tool .sfx-group.tint-orange .sfx-group-title { background: var(--tint-orange); color: var(--tint-orange-fg); }
-.asset-tool .sfx-group.tint-green .sfx-group-title { background: var(--tint-green); color: var(--tint-green-fg); }
 
 /* ---------------------------------------------------------------------------
  * Music editor */
@@ -544,7 +529,7 @@
 .asset-tool .mu-swing { width: 128px; }
 .asset-tool .mu-swing .at-slider-top { display: none; }
 .asset-tool .mu-swing .at-bubble { opacity: 1; position: static; transform: none; display: none; }
-.asset-tool .mu-swing::before { content: "Swing"; color: var(--fg-muted); font: 700 10px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.asset-tool .mu-swing::before { content: "Swing"; color: var(--fg-muted); font: 12px/1 var(--font-ui); }
 
 .asset-tool .mu-channels { display: flex; gap: 4px; padding: 8px 12px 0; flex: none; overflow-x: auto; }
 .asset-tool .mu-chan {
