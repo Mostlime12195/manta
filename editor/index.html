@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Manta</title>
+<meta name="description" content="Write and run raylib games in C and C++ in your browser. The compiler runs on your own computer.">
+<link rel="icon" href="player/icon.svg" type="image/svg+xml">
+<script>
+  // Before the first paint, so that the theme doesn't flash.
+  try {
+    const theme = JSON.parse(localStorage.getItem('manta.settings') || '{}').theme || 'system';
+    document.documentElement.dataset.theme = theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : theme;
+  } catch { document.documentElement.dataset.theme = 'dark'; }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

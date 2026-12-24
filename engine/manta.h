@@ -31,6 +31,9 @@ char *MantaTranslateShader(const char *code, int isFragment, int attempt);
 // caller draws lines itself.
 bool MantaPolygonMode(int mode);
 
+// Gives uniforms the values that their declarations have. Called for each linked program
+void MantaProgramLinked(unsigned int program);
+
 #ifdef __cplusplus
 }
 #endif

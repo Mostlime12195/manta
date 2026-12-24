@@ -4414,6 +4414,10 @@ unsigned int rlLoadShaderProgramEx(unsigned int vsId, unsigned int fsId)
 
     glGetProgramiv(programId, GL_LINK_STATUS, &success);
 
+#if defined(RLGL_MANTA)
+    if (success != GL_FALSE) MantaProgramLinked(programId);     // MANTA: uniform float x = 1.0;
+#endif
+
     if (success == GL_FALSE)
     {
         TRACELOG(RL_LOG_WARNING, "SHADER: [ID %i] Failed to link shader program", programId);

@@ -49,6 +49,7 @@ addToLibrary({
       };
     },
 
+    uniforms: [], // values to set in the next program (manta_set_uniforms)
     game: null, // what the game's module exports
 
     /** What an uncaught C++ exception says: "std::runtime_error: no more enemies". */
@@ -149,10 +150,29 @@ addToLibrary({
   manta_translate_shader: (code, isFragment, attempt) => {
     const text = translateGlsl(UTF8ToString(code), !!isFragment, attempt);
     if (text === null) return 0;
+    if (!attempt) Manta.uniforms.push(...translateGlsl.uniformValues(UTF8ToString(code)));
     const size = lengthBytesUTF8(text) + 1;
     const p = _malloc(size);
     stringToUTF8(text, p, size);
     return p;
+  },
+
+  // Values that uniforms have from the start (uniform float x = 1.0;), which
+  // WebGL's language doesn't have. Called when a program was linked.
+  manta_set_uniforms__sig: 'vi',
+  manta_set_uniforms: (program) => {
+    const list = Manta.uniforms.splice(0);
+    if (!list.length) return;
+    const before = GLctx.getParameter(0x8B8D /* CURRENT_PROGRAM */);
+    GLctx.useProgram(GL.programs[program]);
+    for (const { name, type, values } of list) {
+      const at = GLctx.getUniformLocation(GL.programs[program], name);
+      if (!at) continue;
+      if (type.startsWith('mat')) GLctx[`uniformMatrix${type[3]}fv`](at, false, values);
+      else if (type === 'uint') GLctx.uniform1uiv(at, values);
+      else GLctx[`uniform${/\d$/.exec(type)?.[0] || 1}${/^(int|bool|ivec)/.test(type) ? 'iv' : 'fv'}`](at, values);
+    }
+    GLctx.useProgram(before);
   },
 
   manta_polygon_mode__sig: 'ii',

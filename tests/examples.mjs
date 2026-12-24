@@ -1,6 +1,6 @@
 // Compiles raylib's own examples and runs each one in a browser, unchanged.
 //
-//   node tests/examples.mjs <raylib folder> [--only regex] [--pages 9] [--shots folder]
+//   node tests/examples.mjs <raylib folder> [--only regex] [--pages 9] [--shots folder] [--desktop]
 //
 // Fails when one doesn't compile, crashes, or prints a shader error.
 
@@ -47,6 +47,9 @@ function headersOf(dir) {
   return headers.get(dir);
 }
 
+// --desktop: with the shaders that they use on a computer (GLSL 330).
+const desktop = args.includes('--desktop');
+
 const failures = [];
 const slow = [];
 const browser = await launch();
@@ -58,7 +61,8 @@ async function worker() {
   const player = await openPlayer(browser);
   while (queue.length) {
     const job = queue.shift();
-    const code = readFileSync(join(job.dir, job.source), 'utf8');
+    let code = readFileSync(join(job.dir, job.source), 'utf8');
+    if (desktop) code = code.replace(/defined\(PLATFORM_DESKTOP\)/g, '1');
     const build = compiler.build(new Map([[job.source, code], ...headersOf(job.dir)]));
     if (!build.ok) { failures.push([job.id, `doesn't compile: ${build.diagnostics[0]?.message}`]); continue; }
     // Only the resources it names (some examples have 20 MB of them).
