@@ -125,6 +125,19 @@ const TESTS = {
     return e;
   },
 
+  async keys() {
+    const e = await open();
+    await e.compiler();
+    await e.code(PROGRAM('        if (IsKeyPressed(KEY_A)) { printf("A pressed\\n"); fflush(stdout); }'));
+    await e.page.click('.btn.run');
+    await e.state('running');
+    await e.page.waitForTimeout(400);
+    // Without a click on the game: it has the focus once it runs.
+    await e.page.keyboard.press('a');
+    await e.page.waitForFunction(() => document.querySelector('.console').innerText.includes('A pressed'));
+    return e;
+  },
+
   async saves() {
     const e = await open();
     await e.compiler();

@@ -80,6 +80,9 @@ function goFullscreen() {
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', () => canvas.focus());
+// In the editor, the editor gives the frame the focus: a browser may not let the frame take it.
+const focusCanvas = () => { if (!embedded || document.hasFocus()) canvas.focus(); };
+addEventListener('focus', focusCanvas);
 addEventListener('paste', (e) => { window._lastClipboardString = e.clipboardData?.getData('text/plain') || ''; });
 
 // Keys that would scroll or leave the page. Others (reload, the developer
@@ -192,7 +195,7 @@ async function run(game) {
     frameStats(time);
   };
   measureRefreshRate();
-  canvas.focus();
+  focusCanvas();
   send('state', { state: 'running' });
   try {
     const code = await start(['game', ...(game.args || [])]);
@@ -445,7 +448,7 @@ addEventListener('message', (e) => {
     case 'picture': if (engine?.manta) takePicture(); break;
     case 'record': record(m.on); break;
     case 'fullscreen': goFullscreen(); break;
-    case 'focus': canvas.focus(); break;
+    case 'focus': focusCanvas(); break;
     default:
   }
 });
