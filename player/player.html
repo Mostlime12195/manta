@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Manta player</title>
+<!-- game --><!-- An exported game has <meta name="manta-game" content="game.pack"> here. -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas" tabindex="0"></canvas>
+</div>
+<div id="message" role="status" hidden>
+  <div id="message-box">
+    <p id="message-title"></p>
+    <p id="message-text"></p>
+    <progress id="progress" max="1" hidden></progress>
+    <button id="message-button" type="button" hidden></button>
+  </div>
+</div>
+<script type="module" src="player.js"></script>
+</body>
+</html>

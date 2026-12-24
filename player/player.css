@@ -1,0 +1,33 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+body { font: 14px/1.5 system-ui, sans-serif; color: #e6e6e6; }
+
+#stage { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+
+/* player.js sets --w and --h. !important: the engine sets the canvas's own style. */
+#canvas {
+  display: block; outline: none; touch-action: none;
+  width: var(--w, auto) !important; height: var(--h, auto) !important;
+}
+#canvas:not(.on) { visibility: hidden; }
+#stage.pixelated #canvas { image-rendering: pixelated; }
+
+#message { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; }
+#message[hidden] { display: none; }
+#message.over { background: rgb(0 0 0 / 0.72); }
+#message-box { max-width: 420px; text-align: center; }
+#message p { margin: 0 0 6px; }
+#message-title { font-weight: 600; }
+#message-text { color: #a8a8a8; white-space: pre-line; }
+#message-text:empty { display: none; }
+#progress { width: 200px; height: 4px; margin-top: 10px; appearance: none; border: 0; background: #333; }
+#progress::-webkit-progress-bar { background: #333; }
+#progress::-webkit-progress-value { background: #4c8dff; }
+#progress::-moz-progress-bar { background: #4c8dff; }
+#message button {
+  margin-top: 10px; padding: 7px 16px; font: inherit; color: #fff; background: #2f6fe0;
+  border: 0; border-radius: 6px; cursor: pointer;
+}
+#message button:hover { background: #3f7ff0; }
+#message button:focus-visible { outline: 2px solid #9dc0ff; outline-offset: 2px; }

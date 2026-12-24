@@ -1,0 +1,32 @@
+{
+  "name": "manta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "raylib in the browser: a C and C++ editor that compiles and runs games on your own computer",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node tests/run.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "fflate": "^0.8.4",
+    "playwright": "^1.66.1",
+    "vite": "^8.4.6",
+    "vue": "^3.5.48"
+  }
+}
