@@ -103,6 +103,8 @@ def build_engine():
          '-sEXPORTED_RUNTIME_METHODS=FS,HEAPU8,UTF8ToString,stringToUTF8,addFunction,GLFW,GL',
          '-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$Manta,__cpp_exception,__c_longjmp'])
 
+    keep_main_plain(out / 'engine.mjs')
+
     # What a game can link to: the engine's own functions and the ones that
     # are written in JavaScript (gl*, glfw*, emscripten_*).
     wasm = (out / 'engine.wasm').read_bytes()
@@ -113,6 +115,17 @@ def build_engine():
     names |= set(re.findall(r'[{,\s]"?([A-Za-z_]\w*)"?\s*:', table))
     (out / 'symbols.json').write_text(json.dumps(sorted(names)))
     print(f'engine: {len(wasm) / 1e6:.2f} MB, {len(gzip.compress(wasm)) / 1e6:.2f} MB gzipped, {len(names)} symbols')
+
+
+def keep_main_plain(js):
+    """Emscripten makes every export called main return a promise, in the game's
+    module too. manta_run_main() calls that one from C, so it has to stay as it
+    is: with the promise, Firefox takes the game for finished at its first wait."""
+    text = js.read_text()
+    fixed = text.replace('manta_run_main_args|main|__main_argc_argv)$/', 'manta_run_main_args)$/')
+    if fixed == text:
+        sys.exit(f'{js.name} is not as expected: keep_main_plain() in build.py has to change.')
+    js.write_text(fixed)
 
 
 def wasm_exports(wasm):
@@ -426,5 +439,8 @@ STEPS = {'engine': build_engine, 'toolchain': build_toolchain, 'player': build_p
 OTHER = {'public': build_public}  # for the development server
 
 if __name__ == '__main__':
+    unknown = [a for a in sys.argv[1:] if a not in STEPS and a not in OTHER]
+    if unknown:
+        sys.exit(__doc__.strip())
     for step in sys.argv[1:] or STEPS:
         {**STEPS, **OTHER}[step]()

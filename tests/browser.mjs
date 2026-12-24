@@ -33,6 +33,8 @@ export async function serve(folders, extra = {}) {
 
 /** Playwright's Chromium, or an older one that an earlier version downloaded. */
 export async function launch(name = process.env.MANTA_BROWSER || 'chromium') {
+  // The Firefox that's installed on this computer.
+  if (name === 'firefox') return playwright.firefox.launch({ channel: 'moz-firefox' });
   const options = name === 'chromium' ? { args: ['--use-angle=metal', '--enable-gpu', '--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist'] } : {};
   try {
     return await playwright[name].launch({ ...options, ...(name === 'chromium' ? { channel: 'chromium' } : {}) });

@@ -282,7 +282,10 @@ function framesOf(stack = '') {
 }
 
 addEventListener('error', (e) => { if (engine && e.error) fail(e.error); });
-addEventListener('unhandledrejection', (e) => { if (engine && e.reason) fail(e.reason); });
+addEventListener('unhandledrejection', (e) => {
+  // The browser said no to something, such as locking the pointer before a click. The game goes on.
+  if (engine && e.reason && !(e.reason instanceof DOMException)) fail(e.reason);
+});
 
 // ---------------------------------------------------------------------------
 // Files that the game writes: kept for the next run

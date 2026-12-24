@@ -30,7 +30,7 @@ const EDITOR = [
     { key: 'formatOnSave', label: 'Format when saving' },
   ]],
   ['Running', [
-    { key: 'checks', label: 'Safety checks', hint: 'The game stops with a message at a null pointer, an index out of bounds or a division by zero. It runs a little slower.' },
+    { key: 'checks', label: 'Safety checks', hint: 'The console names the line of a null pointer, an index outside an array or a division by zero. Exported games don\'t have them.' },
     { key: 'restartOnSave', label: 'Run again when saving' },
     { key: 'clearConsole', label: 'Clear the console when running' },
     { key: 'scaling', label: 'Size of the game', options: [['fit', 'Fit the pane'], ['pixel', 'Whole pixels'], ['actual', 'Actual size']] },

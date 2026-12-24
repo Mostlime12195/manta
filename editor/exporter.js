@@ -96,7 +96,8 @@ export async function exportHtml() {
 
 /** The files, with a CMakeLists.txt that downloads raylib and builds the game for a computer. */
 export function exportDesktop() {
-  const name = fileName();
+  // CMake has targets of its own with these names.
+  const name = fileName().replace(/^(all|clean|help|install|test|package|raylib)$/, '$1-game');
   const c = config.value;
   const code = [...files.keys()].filter((p) => /\.(c|cc|cpp|cxx)$/i.test(p));
   const sources = c.sources?.length ? c.sources : code;
